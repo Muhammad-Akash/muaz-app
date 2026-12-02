@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUAZ APP — বাংলাদেশের স্মার্ট AR পেইন্ট ও দেয়াল মাপজোক অ্যাপ</title>
+  <meta name="description" content="ফোন ক্যামেরা দিয়ে ফ্রি ৪-দেয়াল মাপুন, ১ ট্যাপেই ৭টি সেরা পেইন্ট কোম্পানির দাম, রংয়ের পরিমাণ ও মিস্ত্রি খরচ হিসাব করুন — MUAZ APP & MUAZ APP Pro।">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0D9488;
+      --primary-dark: #064E5B;
+      --coral: #FF5A5F;
+      --mango: #FF9F1C;
+      --sky: #3A86FF;
+      --violet: #8338EC;
+      --mint: #2EC4B6;
+      --gold: #F59E0B;
+      --ink: #0F172A;
+      --muted: #475569;
+      --bg: #FFFDF9;
+      --hero-glow-1: rgba(46, 196, 182, 0.34);
+      --hero-glow-2: rgba(255, 159, 28, 0.28);
+      --hero-glow-3: rgba(255, 90, 95, 0.22);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', 'Nirmala UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Rainbow Paint Stroke Top Bar */
+    .paint-ribbon {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #FF5A5F, #FF9F1C, #FDE047, #2EC4B6, #3A86FF, #8338EC, #FF5A5F);
+      background-size: 200% 100%;
+      animation: ribbonFlow 9s linear infinite;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+    }
+    @keyframes ribbonFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 6px;
+      z-index: 900;
+      background: rgba(255, 253, 249, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 22px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #FF5A5F 0%, #FF9F1C 45%, #2EC4B6 100%);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 8px 20px rgba(255, 90, 95, 0.28);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: #334155;
+      font-weight: 600;
+      font-size: 16px;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--coral); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 2px solid #0D9488;
+      background: #F0FDFA;
+      color: #0F766E;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover {
+      background: #0D9488;
+      color: #FFFFFF;
+    }
+    .cta-sm {
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FF5A5F, #FF9F1C);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(255, 90, 95, 0.28);
+      transition: transform 0.2s;
+    }
+    .cta-sm:hover { transform: translateY(-2px); }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      padding: 72px 0 88px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 20%, var(--hero-glow-1) 0%, transparent 45%),
+        radial-gradient(circle at 86% 24%, var(--hero-glow-2) 0%, transparent 44%),
+        radial-gradient(circle at 52% 88%, var(--hero-glow-3) 0%, transparent 46%),
+        #FFFDF9;
+      transition: background 0.5s ease;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(255, 159, 28, 0.45);
+      box-shadow: 0 6px 20px rgba(255, 159, 28, 0.14);
+      font-weight: 700;
+      font-size: 15px;
+      color: #B45309;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 4.8vw, 58px);
+      line-height: 1.16;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #FF5A5F 0%, #FF9F1C 38%, #0D9488 72%, #3A86FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 19px;
+      color: #334155;
+      max-width: 590px;
+      margin-bottom: 26px;
+    }
+    .hero-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 30px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0D9488 0%, #065F6B 100%);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 17px;
+      box-shadow: 0 14px 30px rgba(13, 148, 136, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px rgba(13, 148, 136, 0.38);
+    }
+    .btn-colorful {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 28px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FF5A5F 0%, #FF9F1C 100%);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 17px;
+      box-shadow: 0 14px 28px rgba(255, 90, 95, 0.28);
+      transition: transform 0.2s;
+    }
+    .btn-colorful:hover { transform: translateY(-2px); }
+
+    /* Interactive Paint Swatch Picker */
+    .swatch-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      flex-wrap: wrap;
+    }
+    .swatch-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .swatch-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .swatch-dot:hover, .swatch-dot.active {
+      transform: scale(1.22);
+      outline: 2px solid #0F172A;
+    }
+
+    /* Hero Phones */
+    .hero-phones {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 540px;
+    }
+    .phone-frame {
+      background: #141C22;
+      border-radius: 34px;
+      padding: 9px;
+      border: 3px solid #E2E8F0;
+      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.24);
+      position: relative;
+    }
+    .phone-frame.gold { border-color: #F59E0B; }
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      border-radius: 25px;
+    }
+    .phone-main {
+      width: 268px;
+      z-index: 3;
+      transform: rotate(-2deg);
+      animation: floatY 5s ease-in-out infinite;
+    }
+    .phone-side {
+      width: 232px;
+      margin-left: -46px;
+      margin-top: 56px;
+      z-index: 2;
+      transform: rotate(5deg);
+      animation: floatY 6s ease-in-out infinite reverse;
+    }
+    @keyframes floatY {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -10px; }
+    }
+
+    /* Colorful Stats Strip */
+    .stats-strip {
+      margin-top: -28px;
+      position: relative;
+      z-index: 10;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .stat-card {
+      padding: 24px 22px;
+      border-radius: 22px;
+      color: #FFFFFF;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12);
+    }
+    .stat-card.c1 { background: linear-gradient(135deg, #0D9488, #2EC4B6); }
+    .stat-card.c2 { background: linear-gradient(135deg, #FF5A5F, #FF8A5B); }
+    .stat-card.c3 { background: linear-gradient(135deg, #F59E0B, #FBBF24); color: #1E293B; }
+    .stat-card.c4 { background: linear-gradient(135deg, #3A86FF, #8338EC); }
+    .stat-num { font-size: 32px; font-weight: 800; line-height: 1.1; }
+    .stat-txt { font-size: 15px; font-weight: 600; opacity: 0.94; margin-top: 6px; }
+
+    /* Section Headers */
+    section { padding: 84px 0; }
+    .sec-head {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 52px;
+    }
+    .sec-tag {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, rgba(255,90,95,0.14), rgba(255,159,28,0.16), rgba(46,196,182,0.16));
+      color: #0F766E;
+      border: 1px solid rgba(13, 148, 136, 0.25);
+    }
+    .sec-head h2 {
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 12px;
+      color: #0F172A;
+    }
+    .sec-head p {
+      font-size: 18px;
+      color: var(--muted);
+    }
+
+    /* Before & After AR Demo */
+    .demo-section {
+      background: linear-gradient(180deg, #F0FDFA 0%, #FFF7ED 55%, #FFFDF9 100%);
+    }
+    .ba-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .ba-card {
+      border-radius: 26px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+      border: 3px solid #FFFFFF;
+    }
+    .ba-card.after { border-color: #2EC4B6; }
+    .ba-img-wrap { position: relative; }
+    .ba-img-wrap img {
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+      display: block;
+    }
+    .ba-pill {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #FFFFFF;
+    }
+    .ba-pill.before { background: #FF5A5F; }
+    .ba-pill.after { background: #0D9488; }
+    .ba-body { padding: 22px 26px; }
+    .ba-body h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .ba-body p { color: var(--muted); font-size: 16px; }
+
+    /* Interactive App Showcase */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+    }
+    .screen-card {
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      border: 2px solid transparent;
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .screen-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.14);
+    }
+    .screen-card.sc1 { border-color: rgba(46, 196, 182, 0.45); background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 45%); }
+    .screen-card.sc2 { border-color: rgba(255, 159, 28, 0.45); background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 45%); }
+    .screen-card.sc3 { border-color: rgba(58, 134, 255, 0.45); background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 45%); }
+    .screen-card.sc4 { border-color: rgba(255, 90, 95, 0.45); background: linear-gradient(180deg, #FFF1F2 0%, #FFFFFF 45%); }
+    .screen-card.sc5 { border-color: rgba(131, 56, 236, 0.45); background: linear-gradient(180deg, #F5F3FF 0%, #FFFFFF 45%); }
+    .screen-card.sc6 { border-color: rgba(217, 119, 6, 0.55); background: linear-gradient(180deg, #FEF3C7 0%, #FFFFFF 45%); }
+    .screen-card .phone-frame {
+      width: 218px;
+      margin-bottom: 20px;
+      border-radius: 28px;
+      padding: 7px;
+    }
+    .screen-card .phone-frame img { border-radius: 21px; }
+    .screen-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .screen-card p { font-size: 15.5px; color: var(--muted); }
+
+    /* 7 Paint Brands Section */
+    .brands-section {
+      background: linear-gradient(135deg, #062C36 0%, #0B4F60 55%, #1A2E5A 100%);
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+    .brands-section .sec-head h2 { color: #FFFFFF; }
+    .brands-section .sec-head p { color: rgba(226, 248, 250, 0.85); }
+    .brands-section .sec-tag { background: rgba(253, 224, 71, 0.16); color: #FDE047; border-color: rgba(253, 224, 71, 0.35); }
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 14px;
+    }
+    .brand-tile {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px 12px;
+      text-align: center;
+      color: #0F172A;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+      transition: transform 0.2s;
+    }
+    .brand-tile:hover { transform: translateY(-5px) scale(1.03); }
+    .brand-tile img {
+      height: 52px;
+      max-width: 100%;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .brand-tile span {
+      display: block;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    /* Pricing Section */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      align-items: stretch;
+    }
+    .price-box {
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 34px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.09);
+      border: 2px solid rgba(13, 148, 136, 0.22);
+    }
+    .price-box.pro {
+      background: linear-gradient(155deg, #062C36 0%, #0B4A58 60%, #1E293B 100%);
+      color: #FFFFFF;
+      border: 2px solid #F59E0B;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .service-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: #F8FAFC;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .service-row:nth-child(odd) { background: #F0FDFA; }
+    .tk-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0D9488, #2EC4B6);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .bundle-banner {
+      margin-top: 16px;
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #FF5A5F 0%, #FF9F1C 100%);
+      color: #FFFFFF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 19px;
+      box-shadow: 0 12px 26px rgba(255, 90, 95, 0.28);
+    }
+    .pro-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin: 22px 0;
+    }
+    .pro-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 16.5px;
+      color: rgba(241, 245, 249, 0.94);
+    }
+    .check {
+      color: #FDE047;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .pay-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .pay-badge {
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: #FFF1F2;
+      color: #E11D48;
+      border: 1px solid #FECDD3;
+    }
+    .pay-badge.nagad { background: #FFF7ED; color: #EA580C; border-color: #FED7AA; }
+    .pay-badge.rocket { background: #F5F3FF; color: #7C3AED; border-color: #DDD6FE; }
+    .pay-badge.card { background: #EFF6FF; color: #2563EB; border-color: #BFDBFE; }
+
+    /* Policies (Payment Gateway Ready) */
+    .policy-section {
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+      padding: 64px 0;
+    }
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .policy-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid #E2E8F0;
+    }
+    .policy-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #064E5B;
+      margin-bottom: 10px;
+    }
+    .policy-card p {
+      font-size: 14.5px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      background: #041E26;
+      color: rgba(226, 248, 250, 0.85);
+      padding: 46px 0 34px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: #99F6E4;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid, .ba-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .showcase-grid, .policy-grid { grid-template-columns: 1fr 1fr; }
+      .brand-grid { grid-template-columns: repeat(3, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .stats-grid, .showcase-grid, .policy-grid { grid-template-columns: 1fr; }
+      .brand-grid { grid-template-columns: repeat(2, 1fr); }
+      .phone-main { width: 215px; }
+      .phone-side { width: 185px; margin-left: -34px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="paint-ribbon"></div>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-mark">M</span>
+      <span>MUAZ APP</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#demo" data-bn="AR ডেমো" data-en="AR Demo">AR ডেমো</a></li>
+      <li><a href="#features" data-bn="ফিচারসমূহ" data-en="Features">ফিচারসমূহ</a></li>
+      <li><a href="#brands" data-bn="৭ ব্র্যান্ড" data-en="7 Brands">৭ ব্র্যান্ড</a></li>
+      <li><a href="#pricing" data-bn="সেবা ও মূল্য" data-en="Pricing">সেবা ও মূল্য</a></li>
+      <li><a href="#policies" data-bn="নীতিমালা" data-en="Policies">নীতিমালা</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="lang-btn" id="langToggle" onclick="toggleLang()">English</button>
+      <a href="#pricing" class="cta-sm" data-bn="শুরু করুন" data-en="Get Started">শুরু করুন</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-pill" data-bn="🎨 বাংলাদেশের প্রথম স্মার্ট AR পেইন্ট ও মাপজোক অ্যাপ" data-en="🎨 Bangladesh's First Smart AR Wall Measurement & Paint App">
+        🎨 বাংলাদেশের প্রথম স্মার্ট AR পেইন্ট ও মাপজোক অ্যাপ
+      </div>
+      <h1>
+        <span data-bn="রঙিন হোক আপনার ঘর —" data-en="Color Your Home Smarter —">রঙিন হোক আপনার ঘর —</span><br>
+        <span class="gradient-text" data-bn="মাপুন · হিসাব করুন · রং করুন" data-en="Measure · Estimate · Paint">মাপুন · হিসাব করুন · রং করুন</span>
+      </h1>
+      <p data-bn="ফিতা বা অনুমান নয়! মুয়াজ অ্যাপ দিয়ে ফোনের ক্যামেরা ধরেই ৪ দেয়ালের নিখুঁত মাপ জানুন একদম ফ্রিতে। আর ১ ট্যাপেই বের করুন ৭টি সেরা কোম্পানির রংয়ের পরিমাণ, প্যাক সাইজ ও মিস্ত্রি খরচ।"
+         data-en="No more measuring tape or guesswork! Point your phone camera with MUAZ APP to measure all 4 walls 100% free — then calculate exact litres, pack sizes, 7 top brand prices, and painter labour cost in one tap.">
+        ফিতা বা অনুমান নয়! মুয়াজ অ্যাপ দিয়ে ফোনের ক্যামেরা ধরেই ৪ দেয়ালের নিখুঁত মাপ জানুন একদম ফ্রিতে। আর ১ ট্যাপেই বের করুন ৭টি সেরা কোম্পানির রংয়ের পরিমাণ, প্যাক সাইজ ও মিস্ত্রি খরচ।
+      </p>
+      <div class="hero-btns">
+        <a href="#pricing" class="btn-colorful" data-bn="ফ্রি মাপজোক শুরু করুন →" data-en="Start Free Measurement →">ফ্রি মাপজোক শুরু করুন →</a>
+        <a href="#features" class="btn-primary" data-bn="অ্যাপ স্ক্রিনশট দেখুন" data-en="Explore App Screens">অ্যাপ স্ক্রিনশট দেখুন</a>
+      </div>
+
+      <!-- Interactive Paint Swatch Mood Bar -->
+      <div class="swatch-bar">
+        <span class="swatch-label" data-bn="রংয়ের মুড বাছুন:" data-en="Try Wall Mood:">রংয়ের মুড বাছুন:</span>
+        <button class="swatch-dot active" style="background:#2EC4B6" title="Ocean Teal" onclick="setMood(this,'rgba(46,196,182,0.34)','rgba(255,159,28,0.28)','rgba(255,90,95,0.22)')"></button>
+        <button class="swatch-dot" style="background:#FF5A5F" title="Coral Sunset" onclick="setMood(this,'rgba(255,90,95,0.34)','rgba(255,159,28,0.32)','rgba(131,56,236,0.20)')"></button>
+        <button class="swatch-dot" style="background:#FF9F1C" title="Mango Sunshine" onclick="setMood(this,'rgba(255,159,28,0.36)','rgba(253,224,71,0.34)','rgba(46,196,182,0.22)')"></button>
+        <button class="swatch-dot" style="background:#3A86FF" title="Sky Azure" onclick="setMood(this,'rgba(58,134,255,0.32)','rgba(46,196,182,0.30)','rgba(131,56,236,0.22)')"></button>
+        <button class="swatch-dot" style="background:#8338EC" title="Royal Lavender" onclick="setMood(this,'rgba(131,56,236,0.30)','rgba(255,90,95,0.26)','rgba(58,134,255,0.24)')"></button>
+      </div>
+    </div>
+
+    <div class="hero-phones">
+      <div class="phone-frame phone-main">
+        <img src="assets/home_free.jpg" alt="MUAZ APP Free Home Screen">
+      </div>
+      <div class="phone-frame gold phone-side">
+        <img src="assets/calculator_pro.jpg" alt="MUAZ APP Paint & Budget Calculator">
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Colorful Stats Strip -->
+<div class="stats-strip">
+  <div class="container stats-grid">
+    <div class="stat-card c1">
+      <div class="stat-num" data-bn="১০০% ফ্রি" data-en="100% Free">১০০% ফ্রি</div>
+      <div class="stat-txt" data-bn="প্রথম ধাপ: AR ৪-দেয়াল ও L×W×H মাপজোক" data-en="Step 1: AR 4-Wall & L×W×H Measurement">প্রথম ধাপ: AR ৪-দেয়াল ও L×W×H মাপজোক</div>
+    </div>
+    <div class="stat-card c2">
+      <div class="stat-num" data-bn="৭ কোম্পানি" data-en="7 Brands">৭ কোম্পানি</div>
+      <div class="stat-txt" data-bn="৬৩+ অফিসিয়াল ও বাজার দর প্রোডাক্ট" data-en="63+ Official TP & Market Products">৬৩+ অফিসিয়াল ও বাজার দর প্রোডাক্ট</div>
+    </div>
+    <div class="stat-card c3">
+      <div class="stat-num" data-bn="৳১০ / ৳৭০" data-en="৳10 / ৳70">৳১০ / ৳৭০</div>
+      <div class="stat-txt" data-bn="প্রতিটি সেবা ৳১০, সব একসাথে মাত্র ৳৭০" data-en="৳10 per service or ৳70 All-in-One">প্রতিটি সেবা ৳১০, সব একসাথে মাত্র ৳৭০</div>
+    </div>
+    <div class="stat-card c4">
+      <div class="stat-num" data-bn="১-ট্যাপ হিসাব" data-en="1-Tap Budget">১-ট্যাপ হিসাব</div>
+      <div class="stat-txt" data-bn="সিলার, পুটি, রং ও মিস্ত্রি খরচ আলাদা করে" data-en="Sealer, Putty, Paint & Labour Split">সিলার, পুটি, রং ও মিস্ত্রি খরচ আলাদা করে</div>
+    </div>
+  </div>
+</div>
+
+<!-- Before / After AR Demo -->
+<section id="demo" class="demo-section">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag" data-bn="আগে বনাম এখন" data-en="Before vs After">আগে বনাম এখন</span>
+      <h2 data-bn="ফিতা আর অনুমানের দিন শেষ — এবার স্মার্ট AR মাপজোক!" data-en="Say Goodbye to Tape Guesswork — Meet Smart AR Scanning!">ফিতা আর অনুমানের দিন শেষ — এবার স্মার্ট AR মাপজোক!</h2>
+      <p data-bn="রুমের দেয়ালের দিকে ক্যামেরা ধরলেই কয়েক সেকেন্ডে ৪ দেয়ালের নিখুঁত স্কয়ার ফিট ও সম্পূর্ণ বাজেট।" data-en="Point your camera at your walls and get exact 4-wall square footage and a complete paint budget in seconds.">রুমের দেয়ালের দিকে ক্যামেরা ধরলেই কয়েক সেকেন্ডে ৪ দেয়ালের নিখুঁত স্কয়ার ফিট ও সম্পূর্ণ বাজেট।</p>
+    </div>
+    <div class="ba-grid">
+      <div class="ba-card">
+        <div class="ba-img-wrap">
+          <img src="assets/problem_photo.jpg" alt="Manual tape measurement frustration">
+          <span class="ba-pill before" data-bn="আগে · ঝামেলাপূর্ণ" data-en="Before · Manual Hassle">আগে · ঝামেলাপূর্ণ</span>
+        </div>
+        <div class="ba-body">
+          <h3 data-bn="ফিতা, খাতা-কলম আর বাজেটের দুশ্চিন্তা" data-en="Tape Measure, Paper Notes & Budget Guesswork">ফিতা, খাতা-কলম আর বাজেটের দুশ্চিন্তা</h3>
+          <p data-bn="ভুল মাপের কারণে বেশি রং কিনে টাকা নষ্ট অথবা কাজের মাঝপথে রং কম পড়ে যাওয়ার ভোগান্তি।" data-en="Inaccurate measurements lead to wasted paint or running short halfway through painting.">ভুল মাপের কারণে বেশি রং কিনে টাকা নষ্ট অথবা কাজের মাঝপথে রং কম পড়ে যাওয়ার ভোগান্তি।</p>
+        </div>
+      </div>
+      <div class="ba-card after">
+        <div class="ba-img-wrap">
+          <img src="assets/ar_demo_photo.jpg" alt="MUAZ APP AR 4-Wall laser scan">
+          <span class="ba-pill after" data-bn="এখন · মুয়াজ অ্যাপ AR" data-en="Now · MUAZ APP AR">এখন · মুয়াজ অ্যাপ AR</span>
+        </div>
+        <div class="ba-body">
+          <h3 data-bn="ক্যামেরা ধরলেই ৪ দেয়ালের নিখুঁত AR মাপ (১০০% ফ্রি)" data-en="Instant 4-Wall AR Scan Right on Your Phone (100% Free)">ক্যামেরা ধরলেই ৪ দেয়ালের নিখুঁত AR মাপ (১০০% ফ্রি)</h3>
+          <p data-bn="12' × 10' দেয়াল ও 4 Walls = 440 sq ft অটো ক্যাপচার — সাথে ১ ট্যাপেই পূর্ণ রং ও মিস্ত্রি বাজেট।" data-en="Auto-capture 12' × 10' walls and 4 Walls = 440 sq ft — then generate your full paint & painter estimate in one tap.">12' × 10' দেয়াল ও 4 Walls = 440 sq ft অটো ক্যাপচার — সাথে ১ ট্যাপেই পূর্ণ রং ও মিস্ত্রি বাজেট।</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- App Screenshots Showcase -->
+<section id="features">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag" data-bn="অ্যাপের আসল স্ক্রিনশট" data-en="Real App Screenshots">অ্যাপের আসল স্ক্রিনশট</span>
+      <h2 data-bn="একই অ্যাপে ঘর রং করার প্রতিটি সমাধান" data-en="Every Home Painting Tool in One Colorful App">একই অ্যাপে ঘর রং করার প্রতিটি সমাধান</h2>
+      <p data-bn="বাংলাদেশের বাড়িওয়ালা, ডিলার ও রংমিস্ত্রিদের জন্য সহজ, দ্রুত ও নির্ভুল বাংলা ইন্টারফেস।" data-en="Simple, fast, and accurate bilingual interface crafted for Bangladesh homeowners, paint dealers, and contractors.">বাংলাদেশের বাড়িওয়ালা, ডিলার ও রংমিস্ত্রিদের জন্য সহজ, দ্রুত ও নির্ভুল বাংলা ইন্টারফেস।</p>
+    </div>
+
+    <div class="showcase-grid">
+      <div class="screen-card sc1">
+        <div class="phone-frame"><img src="assets/home_free.jpg" alt="Free Measurement Home"></div>
+        <h3 data-bn="প্রথম ধাপ: ১০০% ফ্রি মাপজোক" data-en="Step 1: 100% Free Measurement">প্রথম ধাপ: ১০০% ফ্রি মাপজোক</h3>
+        <p data-bn="স্ক্যান করুন → মাপ জানুন → ফ্রি। AR ৪-দেয়াল, L×W×H রুম বা ১ দেয়াল মাপুন বিনামূল্যে।" data-en="Scan → Know Area → Free. Measure with AR 4-Wall, L×W×H Room, or Single Wall at zero cost.">স্ক্যান করুন → মাপ জানুন → ফ্রি। AR ৪-দেয়াল, L×W×H রুম বা ১ দেয়াল মাপুন বিনামূল্যে।</p>
+      </div>
+
+      <div class="screen-card sc2">
+        <div class="phone-frame"><img src="assets/room_measure.jpg" alt="4-Wall Room Calculator"></div>
+        <h3 data-bn="৪ দেয়াল + ছাদ ও পুরো ফ্ল্যাট" data-en="4 Walls + Ceiling & Whole Flat">৪ দেয়াল + ছাদ ও পুরো ফ্ল্যাট</h3>
+        <p data-bn="দৈর্ঘ্য, প্রস্থ ও উচ্চতা দিলেই 440 sq ft দেয়াল + 120 sq ft ছাদ = 560 sq ft অটো হিসাব।" data-en="Enter L×W×H to auto-calculate 440 sq ft walls + 120 sq ft ceiling = 560 sq ft, or add multiple rooms.">দৈর্ঘ্য, প্রস্থ ও উচ্চতা দিলেই 440 sq ft দেয়াল + 120 sq ft ছাদ = 560 sq ft অটো হিসাব।</p>
+      </div>
+
+      <div class="screen-card sc3">
+        <div class="phone-frame gold"><img src="assets/calculator_pro.jpg" alt="1-Tap Paint Calculator"></div>
+        <h3 data-bn="১-ট্যাপ পেইন্ট ও মিস্ত্রি বাজেট" data-en="1-Tap Paint & Painter Budget">১-ট্যাপ পেইন্ট ও মিস্ত্রি বাজেট</h3>
+        <p data-bn="11.5 L (গ্যালন/লিটার প্যাক), মালামাল ৳ 5,704 + মিস্ত্রি ৳ 6,000 = ৳ 11,704 — নতুন দেয়াল ও রিপেইন্ট মোড।" data-en="11.5 L optimal packs, Materials ৳ 5,704 + Painter ৳ 6,000 = ৳ 11,704 across New Wall & Repaint modes.">11.5 L (গ্যালন/লিটার প্যাক), মালামাল ৳ 5,704 + মিস্ত্রি ৳ 6,000 = ৳ 11,704 — নতুন দেয়াল ও রিপেইন্ট মোড।</p>
+      </div>
+
+      <div class="screen-card sc4">
+        <div class="phone-frame"><img src="assets/products_7brands.jpg" alt="7 Paint Companies Catalog"></div>
+        <h3 data-bn="৭টি পেইন্ট কোম্পানির ক্যাটালগ" data-en="7 Paint Companies Catalog">৭টি পেইন্ট কোম্পানির ক্যাটালগ</h3>
+        <p data-bn="৬৩+ প্রোডাক্ট, অফিসিয়াল ও বাজার দর, প্রতি লিটার কভারেজ (sft/L) এবং ১-ট্যাপ ব্র্যান্ড তুলনা।" data-en="63+ products, official & market rates, coverage per litre (sft/L), and 1-tap brand switching.">৬৩+ প্রোডাক্ট, অফিসিয়াল ও বাজার দর, প্রতি লিটার কভারেজ (sft/L) এবং ১-ট্যাপ ব্র্যান্ড তুলনা।</p>
+      </div>
+
+      <div class="screen-card sc5">
+        <div class="phone-frame"><img src="assets/services_70tk.jpg" alt="Pay Per Service 10/70 Tk"></div>
+        <h3 data-bn="প্রতি সেবা ৳১০ · সব একসাথে ৳৭০" data-en="৳10 Per Service · ৳70 Bundle">প্রতি সেবা ৳১০ · সব একসাথে ৳৭০</h3>
+        <p data-bn="শুধু আপনার প্রয়োজনীয় সেবা বেছে নিন, অথবা মাত্র ৳৭০-এ সবগুলো প্রিমিয়াম সেবা একসাথে আনলক করুন।" data-en="Pick only the exact service you need for ৳10, or unlock all 7 services together for just ৳70.">শুধু আপনার প্রয়োজনীয় সেবা বেছে নিন, অথবা মাত্র ৳৭০-এ সবগুলো প্রিমিয়াম সেবা একসাথে আনলক করুন।</p>
+      </div>
+
+      <div class="screen-card sc6">
+        <div class="phone-frame gold"><img src="assets/splash_pro.jpg" alt="MUAZ APP Pro Gold Silver"></div>
+        <h3 data-bn="MUAZ APP Pro (গোল্ড-সিলভার)" data-en="MUAZ APP Pro (Gold-Silver)">MUAZ APP Pro (গোল্ড-সিলভার)</h3>
+        <p data-bn="ডিলার, কন্ট্রাক্টর ও আর্কিটেক্টদের জন্য প্রিমিয়াম ভার্সন — কোনো লক ছাড়াই সব ফিচার চিরতরে আনলকড।" data-en="Premium edition for dealers, contractors & architects — all features permanently unlocked with zero paywalls.">ডিলার, কন্ট্রাক্টর ও আর্কিটেক্টদের জন্য প্রিমিয়াম ভার্সন — কোনো লক ছাড়াই সব ফিচার চিরতরে আনলকড।</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Paint Companies Strip -->
+<section id="brands" class="brands-section">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag" data-bn="৭টি শীর্ষ কোম্পানি" data-en="7 Leading Brands">৭টি শীর্ষ কোম্পানি</span>
+      <h2 data-bn="বাংলাদেশের জনপ্রিয় ৭টি পেইন্ট ব্র্যান্ডের দাম এক স্ক্রিনে" data-en="Compare 7 Top Bangladesh Paint Brands in One Tap">বাংলাদেশের জনপ্রিয় ৭টি পেইন্ট ব্র্যান্ডের দাম এক স্ক্রিনে</h2>
+      <p data-bn="জেমস বন্ড অফিসিয়াল TP (০১-১১-২০২৬) এবং বাকি ৬টি ব্র্যান্ডের বাজার দর — ডিলার চাইলে নিজস্ব রেটও এডিট করতে পারবেন।" data-en="Includes Gems Bond Official TP (01-11-2026) and market rates for 6 other top brands, plus a built-in custom rate editor.">জেমস বন্ড অফিসিয়াল TP (০১-১১-২০২৬) এবং বাকি ৬টি ব্র্যান্ডের বাজার দর — ডিলার চাইলে নিজস্ব রেটও এডিট করতে পারবেন।</p>
+    </div>
+    <div class="brand-grid">
+      <div class="brand-tile"><img src="assets/brand_gems_bond.jpg" alt="Gems Bond"><span data-bn="জেমস বন্ড" data-en="Gems Bond">জেমস বন্ড</span></div>
+      <div class="brand-tile"><img src="assets/brand_berger.jpg" alt="Berger"><span data-bn="বার্জার" data-en="Berger">বার্জার</span></div>
+      <div class="brand-tile"><img src="assets/brand_asian_paints.jpg" alt="Asian Paints"><span data-bn="এশিয়ান পেইন্টস" data-en="Asian Paints">এশিয়ান পেইন্টস</span></div>
+      <div class="brand-tile"><img src="assets/brand_nippon.jpg" alt="Nippon Paint"><span data-bn="নিপ্পন পেইন্ট" data-en="Nippon">নিপ্পন পেইন্ট</span></div>
+      <div class="brand-tile"><img src="assets/brand_ujala.jpg" alt="Ujala Paints"><span data-bn="উজালা পেইন্টস" data-en="Ujala">উজালা পেইন্টস</span></div>
+      <div class="brand-tile"><img src="assets/brand_rainbow.jpg" alt="Rainbow Paints"><span data-bn="রেইনবো পেইন্টস" data-en="Rainbow">রেইনবো পেইন্টস</span></div>
+      <div class="brand-tile"><img src="assets/brand_polac.jpg" alt="Polac Paints"><span data-bn="পোল্যাক পেইন্টস" data-en="Polac">পোল্যাক পেইন্টস</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing & Editions -->
+<section id="pricing">
+  <div class="container">
+    <div class="sec-head">
+      <span class="sec-tag" data-bn="স্বচ্ছ ও সাশ্রয়ী মূল্য" data-en="Transparent Pricing">স্বচ্ছ ও সাশ্রয়ী মূল্য</span>
+      <h2 data-bn="প্রথম ধাপ সম্পূর্ণ ফ্রি — প্রয়োজনীয় সেবা মাত্র ৳১০!" data-en="Step 1 Is 100% Free — On-Demand Services From Just ৳10!">প্রথম ধাপ সম্পূর্ণ ফ্রি — প্রয়োজনীয় সেবা মাত্র ৳১০!</h2>
+      <p data-bn="সাধারণ বাড়িওয়ালাদের জন্য MUAZ APP এবং ডিলার ও কন্ট্রাক্টরদের জন্য MUAZ APP Pro।" data-en="Choose MUAZ APP for flexible micro-pricing or MUAZ APP Pro for unlimited professional access.">সাধারণ বাড়িওয়ালাদের জন্য MUAZ APP এবং ডিলার ও কন্ট্রাক্টরদের জন্য MUAZ APP Pro।</p>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="price-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 style="font-size:26px;font-weight:800;color:#064E5B;" data-bn="MUAZ APP (ফ্রি + ৳১০/৳৭০)" data-en="MUAZ APP (Free + ৳10/৳70)">MUAZ APP (ফ্রি + ৳১০/৳৭০)</h3>
+            <p style="color:#475569;font-size:15px;" data-bn="স্ক্যান করুন → মাপ জানুন → ফ্রি · তারপর প্রয়োজনীয় সেবা নিন" data-en="Scan → Know Area → Free · Unlock only what you need">স্ক্যান করুন → মাপ জানুন → ফ্রি · তারপর প্রয়োজনীয় সেবা নিন</p>
+          </div>
+          <span class="tk-pill" style="background:linear-gradient(135deg,#0D9488,#3A86FF);" data-bn="মাপজোক ফ্রি" data-en="Free Scan">মাপজোক ফ্রি</span>
+        </div>
+
+        <div class="service-row"><span data-bn="১. রংয়ের হিসাব বের করুন" data-en="1. Calculate Paint Cost Breakdown">১. রংয়ের হিসাব বের করুন</span><span class="tk-pill">৳ 10</span></div>
+        <div class="service-row"><span data-bn="২. ব্র্যান্ডের কভারেজ জানুন" data-en="2. Check Brand Coverage (sft/L)">২. ব্র্যান্ডের কভারেজ জানুন</span><span class="tk-pill">৳ 10</span></div>
+        <div class="service-row"><span data-bn="৩. মোট রংয়ের পরিমাণ জানুন" data-en="3. Know Total Paint Quantity & Packs">৩. মোট রংয়ের পরিমাণ জানুন</span><span class="tk-pill">৳ 10</span></div>
+        <div class="service-row"><span data-bn="৪. মিস্ত্রি খরচ জানুন" data-en="4. Estimate Painter Labour Cost">৪. মিস্ত্রি খরচ জানুন</span><span class="tk-pill">৳ 10</span></div>
+        <div class="service-row"><span data-bn="৫. মিস্ত্রি সোর্স / পেতে" data-en="5. Source / Book Skilled Painters">৫. মিস্ত্রি সোর্স / পেতে</span><span class="tk-pill">৳ 10</span></div>
+        <div class="service-row"><span data-bn="৬. ব্র্যান্ড-টু-ব্র্যান্ড রংয়ের দাম যাচাই" data-en="6. Brand-to-Brand Price Comparison">৬. ব্র্যান্ড-টু-ব্র্যান্ড রংয়ের দাম যাচাই</span><span class="tk-pill">৳ 10</span></div>
+        <div class="service-row"><span data-bn="৭. আজকের ব্র্যান্ড অফার / রেট জানুন" data-en="7. Today's Brand Offers & Rates">৭. আজকের ব্র্যান্ড অফার / রেট জানুন</span><span class="tk-pill">৳ 10</span></div>
+
+        <div class="bundle-banner">
+          <span data-bn="⭐ সবগুলো সেবা একসাথে" data-en="⭐ All 7 Services Together">⭐ সবগুলো সেবা একসাথে</span>
+          <span style="font-size:24px;">৳ 70</span>
+        </div>
+
+        <div class="pay-badges">
+          <span class="pay-badge">bKash</span>
+          <span class="pay-badge nagad">Nagad</span>
+          <span class="pay-badge rocket">Rocket</span>
+          <span class="pay-badge card">Visa / Mastercard</span>
+        </div>
+      </div>
+
+      <div class="price-box pro">
+        <div>
+          <span style="display:inline-block;padding:6px 16px;border-radius:999px;background:linear-gradient(90deg,#D97706,#FDE047);color:#062026;font-weight:800;font-size:14px;margin-bottom:14px;" data-bn="প্রিমিয়াম এডিশন · গোল্ড-সিলভার" data-en="Premium Edition · Gold-Silver">প্রিমিয়াম এডিশন · গোল্ড-সিলভার</span>
+          <h3 style="font-size:30px;font-weight:800;color:#FDE047;margin-bottom:8px;">MUAZ APP Pro</h3>
+          <p style="color:rgba(226,248,250,0.88);font-size:16px;" data-bn="পেইন্ট ডিলার, কন্ট্রাক্টর, ইঞ্জিনিয়ার ও আর্কিটেক্টদের জন্য সম্পূর্ণ আনলকড প্রফেশনাল ভার্সন।" data-en="Fully unlocked professional edition crafted for paint dealers, contractors, engineers, and architects.">পেইন্ট ডিলার, কন্ট্রাক্টর, ইঞ্জিনিয়ার ও আর্কিটেক্টদের জন্য সম্পূর্ণ আনলকড প্রফেশনাল ভার্সন।</p>
+
+          <ul class="pro-list">
+            <li><span class="check">✓</span><span data-bn="কোনো লক বা চার্জ ছাড়াই ৭টি সেবাই চিরতরে আনলকড" data-en="All 7 services permanently unlocked with zero paywalls">কোনো লক বা চার্জ ছাড়াই ৭টি সেবাই চিরতরে আনলকড</span></li>
+            <li><span class="check">✓</span><span data-bn="আনলিমিটেড AR ৪-দেয়াল স্ক্যান ও মাল্টি-রুম পুরো ফ্ল্যাট হিসাব" data-en="Unlimited AR 4-wall scans & whole-flat multi-room projects">আনলিমিটেড AR ৪-দেয়াল স্ক্যান ও মাল্টি-রুম পুরো ফ্ল্যাট হিসাব</span></li>
+            <li><span class="check">✓</span><span data-bn="৭টি ব্র্যান্ডের ৬৩+ প্রোডাক্ট ও কাস্টম ডিলার রেট এডিটর" data-en="7 brands, 63+ products & custom dealer rate editor">৭টি ব্র্যান্ডের ৬৩+ প্রোডাক্ট ও কাস্টম ডিলার রেট এডিটর</span></li>
+            <li><span class="check">✓</span><span data-bn="১-ট্যাপ হোয়াটসঅ্যাপ অর্ডার, প্রজেক্ট রিপোর্ট ও মিস্ত্রি বুকিং" data-en="1-tap WhatsApp orders, project reports & painter booking">১-ট্যাপ হোয়াটসঅ্যাপ অর্ডার, প্রজেক্ট রিপোর্ট ও মিস্ত্রি বুকিং</span></li>
+            <li><span class="check">✓</span><span data-bn="লাক্সারি গোল্ডেন আইকন + মেটালিক সিলভার স্কেল ব্র্যান্ডিং" data-en="Luxury Golden icon + Metallic Silver scale branding">লাক্সারি গোল্ডেন আইকন + মেটালিক সিলভার স্কেল ব্র্যান্ডিং</span></li>
+          </ul>
+        </div>
+        <a href="#policies" class="btn-colorful" style="justify-content:center;width:100%;" data-bn="MUAZ APP Pro সম্পর্কে জানুন" data-en="Explore MUAZ APP Pro">MUAZ APP Pro সম্পর্কে জানুন</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Policies Section (Payment Gateway Ready) -->
+<section id="policies" class="policy-section">
+  <div class="container">
+    <div class="sec-head" style="margin-bottom:36px;">
+      <span class="sec-tag" data-bn="স্বচ্ছ নীতিমালা" data-en="Transparent Policies">স্বচ্ছ নীতিমালা</span>
+      <h2 data-bn="গোপনীয়তা, শর্তাবলি ও রিফান্ড নীতিমালা" data-en="Privacy Policy, Terms & Refund Policy">গোপনীয়তা, শর্তাবলি ও রিফান্ড নীতিমালা</h2>
+    </div>
+    <div class="policy-grid">
+      <div class="policy-card">
+        <h3 data-bn="গোপনীয়তা নীতিমালা (Privacy Policy)" data-en="Privacy Policy">গোপনীয়তা নীতিমালা (Privacy Policy)</h3>
+        <p data-bn="MUAZ APP ক্যামেরা শুধুমাত্র আপনার ফোনে AR দেয়াল মাপার জন্য ব্যবহার করে। আপনার রুমের ছবি বা মাপজোক আপনার অনুমতি ছাড়া কোনো থার্ড-পার্টির সাথে শেয়ার করা হয় না। পেমেন্ট তথ্য নিরাপদ গেটওয়ের মাধ্যমে প্রক্রিয়াকরণ করা হয়।" data-en="MUAZ APP uses the camera strictly on-device for AR wall measurements. Your room photos and saved measurements are never sold or shared with third parties. Payments are processed securely via authorized gateways.">
+          MUAZ APP ক্যামেরা শুধুমাত্র আপনার ফোনে AR দেয়াল মাপার জন্য ব্যবহার করে। আপনার রুমের ছবি বা মাপজোক আপনার অনুমতি ছাড়া কোনো থার্ড-পার্টির সাথে শেয়ার করা হয় না। পেমেন্ট তথ্য নিরাপদ গেটওয়ের মাধ্যমে প্রক্রিয়াকরণ করা হয়।
+        </p>
+      </div>
+      <div class="policy-card">
+        <h3 data-bn="ব্যবহারের শর্তাবলি (Terms & Conditions)" data-en="Terms & Conditions">ব্যবহারের শর্তাবলি (Terms & Conditions)</h3>
+        <p data-bn="অ্যাপে প্রদর্শিত রংয়ের পরিমাণ ও বাজেট স্ট্যান্ডার্ড কভারেজ ও বাজার দরের ওপর ভিত্তি করে আনুমানিক হিসাব। দেয়ালের অবস্থা ও স্থানীয় বাজারভেদে প্রকৃত খরচ সামান্য ভিন্ন হতে পারে। শর্তসাপেক্ষে পরবর্তী হিসাব যাচাই করুন।" data-en="Paint quantities and budgets shown in MUAZ APP are calculated from standard coverage rates and official/market prices. Actual usage may vary slightly depending on wall condition and local market rates.">
+          অ্যাপে প্রদর্শিত রংয়ের পরিমাণ ও বাজেট স্ট্যান্ডার্ড কভারেজ ও বাজার দরের ওপর ভিত্তি করে আনুমানিক হিসাব। দেয়ালের অবস্থা ও স্থানীয় বাজারভেদে প্রকৃত খরচ সামান্য ভিন্ন হতে পারে। শর্তসাপেক্ষে পরবর্তী হিসাব যাচাই করুন।
+        </p>
+      </div>
+      <div class="policy-card">
+        <h3 data-bn="রিফান্ড নীতিমালা (Refund Policy)" data-en="Refund & Return Policy">রিফান্ড নীতিমালা (Refund Policy)</h3>
+        <p data-bn="ডিজিটাল সেবা (৳১০ বা ৳৭০) আনলক হওয়ার পর সাধারণত অফেরতযোগ্য। তবে কোনো টেকনিক্যাল ত্রুটি বা ডাবল পেমেন্ট হয়ে থাকলে ৭ কর্মদিবসের মধ্যে ট্রানজেকশন আইডি (TrxID) যাচাই করে সম্পূর্ণ রিফান্ড প্রদান করা হবে।" data-en="Digital service unlocks (৳10 or ৳70) are delivered instantly. In case of duplicate charges or technical delivery failure, verified refunds are processed within 7 working days upon TrxID confirmation.">
+          ডিজিটাল সেবা (৳১০ বা ৳৭০) আনলক হওয়ার পর সাধারণত অফেরতযোগ্য। তবে কোনো টেকনিক্যাল ত্রুটি বা ডাবল পেমেন্ট হয়ে থাকলে ৭ কর্মদিবসের মধ্যে ট্রানজেকশন আইডি (TrxID) যাচাই করে সম্পূর্ণ রিফান্ড প্রদান করা হবে।
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div style="font-size:20px;font-weight:800;color:#FDE047;margin-bottom:4px;">MUAZ APP &amp; MUAZ APP Pro</div>
+      <div style="font-size:14.5px;" data-bn="মাপুন. হিসাব করুন. রং করুন. · বাংলাদেশ · v0.1.7" data-en="Measure. Estimate. Paint. · Bangladesh · v0.1.7">মাপুন. হিসাব করুন. রং করুন. · বাংলাদেশ · v0.1.7</div>
+    </div>
+    <div class="footer-links">
+      <a href="#demo" data-bn="AR ডেমো" data-en="AR Demo">AR ডেমো</a>
+      <a href="#features" data-bn="ফিচারসমূহ" data-en="Features">ফিচারসমূহ</a>
+      <a href="#brands" data-bn="৭ ব্র্যান্ড" data-en="7 Brands">৭ ব্র্যান্ড</a>
+      <a href="#pricing" data-bn="মূল্য তালিকা" data-en="Pricing">মূল্য তালিকা</a>
+      <a href="#policies" data-bn="নীতিমালা" data-en="Policies">নীতিমালা</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  let currentLang = 'bn';
+  function toggleLang() {
+    currentLang = currentLang === 'bn' ? 'en' : 'bn';
+    document.documentElement.lang = currentLang;
+    document.getElementById('langToggle').textContent = currentLang === 'bn' ? 'English' : 'বাংলা';
+    document.querySelectorAll('[data-bn][data-en]').forEach(el => {
+      el.textContent = el.getAttribute('data-' + currentLang);
+    });
+  }
+
+  function setMood(btn, g1, g2, g3) {
+    document.querySelectorAll('.swatch-dot').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const root = document.documentElement;
+    root.style.setProperty('--hero-glow-1', g1);
+    root.style.setProperty('--hero-glow-2', g2);
+    root.style.setProperty('--hero-glow-3', g3);
+  }
+</script>
+</body>
+</html>
